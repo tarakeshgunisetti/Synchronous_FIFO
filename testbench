@@ -1,0 +1,30 @@
+module tb;
+  parameter DWIDTH=8,DEPTH=16;
+  reg clk,rst,en;
+  reg [DWIDTH-1:0]din;
+  wire  [DWIDTH-1:0]dout;
+  integer i;
+  sync_fifo #( DWIDTH,DEPTH) dut(din,clk,rst,en,dout);
+  initial clk=1;
+  always #5 clk=~clk;
+  initial begin
+    $dumpfile("sync_fifo.vcd");
+    $dumpvars(1,tb);
+    $monitor("Time=%0t rst=%b en=%b din=%b  dout=%b ",
+             $time,rst,en,din,dout);
+    rst=1;
+    #10
+    rst=0;
+    //writing
+    en=1;
+    for(i=0;i<DEPTH;i=i+1)
+      begin
+        din=i;
+        #10;
+      end
+    //reading
+    en=0;
+    #((DEPTH+1)*10);
+    $finish;
+  end
+endmodule
